@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  name          String
+  email         String    @unique
+  password      String
+  role          UserRole  @default(STAFF)
+  department    String?
+  signatureFile String?   @map("signature_file")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  auditLogs     AuditLog[]
+  approvals     Approval[]
+  visitRequests VisitRequest[] @relation("CreatedRequests")
+
+  @@map("users")
+}
+
+model VisitingStaff {
+  id           Int       @id @default(autoincrement())
+  name         String
+  organization String
+  designation  String?
+  contact      String
+  email        String?
+  visitRequests VisitRequest[]
+
+  @@map("visiting_staff")
+}
+
+model VisitRequest {
+  id             Int       @id @default(autoincrement())
+  staffId        Int       @map("staff_id")
+  staff          VisitingStaff @relation(fields: [staffId], references: [id])
+  department     String
+  sessionTopic   String    @map("session_topic")
+  lectureCount   Int       @map("lecture_count")
+  visitStartDate DateTime  @map("visit_start_date")
+  visitEndDate   DateTime  @map("visit_end_date")
+  stayRequired   Boolean   @default(false) @map("stay_required")
+  mealRequired   Boolean   @default(false) @map("meal_required")
+  remarks        String?
+  status         VisitStatus @default(PENDING)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  createdById    Int       @map("created_by")
+  createdBy      User      @relation("CreatedRequests", fields: [createdById], references: [id])
+
+  approvals      Approval[]
+  roomAllocations RoomAllocation[]
+  mealRequests   MealRequest[]
+  documents      Document[]
+
+  @@map("visit_requests")
+}
+
+model Approval {
+  id           Int       @id @default(autoincrement())
+  requestId    Int       @map("request_id")
+  visitRequest VisitRequest @relation(fields: [requestId], references: [id])
+  approverId   Int       @map("approver_id")
+  approver     User      @relation(fields: [approverId], references: [id])
+  role         UserRole  // Role of the approver at the time of approval
+  decision     ApprovalDecision
+  remarks      String?
+  signature    String?   // Path to signature image
+  approvedAt   DateTime? @map("approved_at")
+  step         Int       @default(1) // 1: HoD, 2: Director
+
+  @@map("approvals")
+}
+
+model GuestRoom {
+  id         Int       @id @default(autoincrement())
+  roomNumber String    @unique @map("room_number")
+  roomType   String    @map("room_type") // e.g., "Single", "Suite"
+  status     RoomStatus @default(AVAILABLE)
+  allocations RoomAllocation[]
+
+  @@map("guest_rooms")
+}
+
+model RoomAllocation {
+  id           Int       @id @default(autoincrement())
+  requestId    Int       @map("request_id")
+  visitRequest VisitRequest @relation(fields: [requestId], references: [id])
+  roomId       Int       @map("room_id")
+  room         GuestRoom @relation(fields: [roomId], references: [id])
+  checkIn      DateTime? @map("check_in")
+  checkOut     DateTime? @map("check_out")
+
+  @@map("room_allocations")
+}
+
+model MealRequest {
+  id           Int       @id @default(autoincrement())
+  requestId    Int       @map("request_id")
+  visitRequest VisitRequest @relation(fields: [requestId], references: [id])
+  mealDate     DateTime  @map("meal_date")
+  mealType     MealType  @map("meal_type") // Breakfast, Lunch, Dinner
+  status       MealStatus @default(PENDING)
+
+  @@map("meal_requests")
+}
+
+model Document {
+  id           Int       @id @default(autoincrement())
+  requestId    Int       @map("request_id")
+  visitRequest VisitRequest @relation(fields: [requestId], references: [id])
+  filePath     String    @map("file_path")
+  documentType String    @map("document_type") // e.g., "ID Proof", "Permission Letter"
+  
+  @@map("documents")
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String?
+  timestamp DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+enum UserRole {
+  ADMIN
+  DIRECTOR
+  HOD
+  STAFF
+  GUEST_MANAGER
+  CANTEEN_MANAGER
+}
+
+enum VisitStatus {
+  PENDING
+  HOD_APPROVED
+  DIRECTOR_APPROVED // Final Approved
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACKS
+}
+
+enum MealStatus {
+  PENDING
+  PREPARED
+  SERVED
+  CANCELLED
+}
+
+

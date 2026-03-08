@@ -1,0 +1,86 @@
+2026-02-22T13:42:15.555Z - Error creating visit request: 
+Invalid `prisma.visitRequest.create()` invocation in
+D:\Staff Aprovement\backend\src\services\visit.service.ts:6:38
+
+  3 const prisma = new PrismaClient();
+  4 
+  5 export const createVisitRequest = async (data: any, userId: number) => {
+→ 6     return await prisma.visitRequest.create({
+          data: {
+            department: "Computer Science",
+            sessionTopic: "Python ",
+            lectureCount: 1,
+            visitStartDate: "2026-02-23T13:41:00.000Z",
+            visitEndDate: "2026-02-24T13:41:00.000Z",
+            stayRequired: true,
+            mealRequired: true,
+            remarks: "Nothing",
+            staff: {
+              create: {
+                name: "Abhishek Sonawane",
+                email: "absonawane2006@gmail.com",
+                contact: "1234567890",
+                organization: "Microsoft ",
+                designation: "Python training"
+              }
+            },
+            createdById: 1,
+        +   createdBy: {
+        +     create: UserCreateWithoutVisitRequestsInput | UserUncheckedCreateWithoutVisitRequestsInput,
+        +     connectOrCreate: UserCreateOrConnectWithoutVisitRequestsInput,
+        +     connect: UserWhereUniqueInput
+        +   }
+          },
+          include: {
+            staff: true
+          }
+        })
+
+Argument `createdBy` is missing.
+Stack: PrismaClientValidationError: 
+Invalid `prisma.visitRequest.create()` invocation in
+D:\Staff Aprovement\backend\src\services\visit.service.ts:6:38
+
+  3 const prisma = new PrismaClient();
+  4 
+  5 export const createVisitRequest = async (data: any, userId: number) => {
+→ 6     return await prisma.visitRequest.create({
+          data: {
+            department: "Computer Science",
+            sessionTopic: "Python ",
+            lectureCount: 1,
+            visitStartDate: "2026-02-23T13:41:00.000Z",
+            visitEndDate: "2026-02-24T13:41:00.000Z",
+            stayRequired: true,
+            mealRequired: true,
+            remarks: "Nothing",
+            staff: {
+              create: {
+                name: "Abhishek Sonawane",
+                email: "absonawane2006@gmail.com",
+                contact: "1234567890",
+                organization: "Microsoft ",
+                designation: "Python training"
+              }
+            },
+            createdById: 1,
+        +   createdBy: {
+        +     create: UserCreateWithoutVisitRequestsInput | UserUncheckedCreateWithoutVisitRequestsInput,
+        +     connectOrCreate: UserCreateOrConnectWithoutVisitRequestsInput,
+        +     connect: UserWhereUniqueInput
+        +   }
+          },
+          include: {
+            staff: true
+          }
+        })
+
+Argument `createdBy` is missing.
+    at throwValidationException (D:\Staff Aprovement\backend\node_modules\@prisma\client\src\runtime\core\errorRendering\throwValidationException.ts:45:9)
+    at ei.handleRequestError (D:\Staff Aprovement\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:202:7)
+    at ei.handleAndLogRequestError (D:\Staff Aprovement\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+    at ei.request (D:\Staff Aprovement\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+    at async a (D:\Staff Aprovement\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:833:24)
+    at async Object.createVisitRequest (D:\Staff Aprovement\backend\src\services\visit.service.ts:6:12)
+    at async createVisitRequest (D:\Staff Aprovement\backend\src\controllers\visit.controller.ts:16:23)
+
